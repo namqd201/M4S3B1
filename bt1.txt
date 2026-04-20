@@ -1,0 +1,47 @@
+BẢN THIẾT KẾ HỆ THỐNG TMĐT - 3 MICROSERVICES
+
+1. Kiến trúc tổng quát:
+- 3 project Spring Boot độc lập:
+  - customer-service
+  - product-service  
+  - order-service
+- Mỗi service có database riêng (không share DB)
+- Giao tiếp qua REST API (không gọi trực tiếp code)
+- Có API Gateway phía trước
+
+2. Các thực thể:
+
+Customer Service:
+- Entity: Customer
+  - id (Long, PK)
+  - fullName
+  - email (unique)
+  - password (hashed)
+  - address
+
+Product Service:
+- Entity: Product
+  - id (Long, PK)
+  - name
+  - price (BigDecimal)
+  - stockQuantity (int)
+  - description
+
+Order Service:
+- Entity: Order
+  - id (Long, PK)
+  - customerId (Long)   ← chỉ lưu ID, không lưu full Customer
+  - orderDate
+  - totalAmount
+  - status (Enum)
+
+3. Lý do Order chỉ lưu customerId:
+- Mỗi service chỉ quản lý dữ liệu của mình (Bounded Context)
+- Tránh coupling chặt giữa các service
+- Khi thông tin khách hàng thay đổi, Order không bị ảnh hưởng
+- Order Service phải gọi API của Customer Service để lấy thông tin khi cần
+- Dễ scale, deploy độc lập, không vi phạm Database per Service
+
+4. Giao tiếp:
+- Order Service gọi Customer Service để lấy thông tin khách hàng
+- Order Service gọi Product Service để kiểm tra sản phẩm & stock
